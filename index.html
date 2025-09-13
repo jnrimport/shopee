@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shopee</title>
+<style>
+  :root{
+    --brand-bg:#e65437;   /* laranja */
+    --accent:#4cc6b4;     /* verde água dos botões da esquerda */
+    --surface:#ffffff;
+    --text:#3a3a3a;
+    --pill:#f6f6f6;
+    --stroke:#e5e5e5;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; width:100%; overflow-x:hidden; }
+  body{
+    font:500 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+    background:#fff; color:var(--text);
+    /* espaço para a barra suspensa não cobrir o conteúdo */
+    padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));
+  }
+  img{ max-width:100%; height:auto; display:block; }
+
+  /* ===== HEADER ===== */
+  .m-header{
+    position:sticky; top:0; z-index:100;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center; gap:1rem;
+    background:var(--brand-bg);
+    padding-top:calc(env(safe-area-inset-top,0px) + .6rem);
+    padding-bottom:.6rem;
+    padding-left:calc(env(safe-area-inset-left,0px) + .9rem);
+    padding-right:calc(env(safe-area-inset-right,0px) + .9rem);
+  }
+  .m-header .logo{ display:inline-flex; align-items:center; justify-content:center; height:44px; width:84px; background:transparent; overflow:hidden; }
+  .m-header .logo img{ width:100%; height:100%; object-fit:contain; }
+
+  .search{
+    width:min(58vw, 500px);
+    display:grid; grid-template-columns:24px 1fr 32px; align-items:center; gap:.5rem;
+    background:var(--surface); border-radius:0;
+    padding:.38rem .50rem; min-height:30px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.10) inset;
+    justify-self:start;
+  }
+  .search .icon{ display:inline-flex; align-items:center; justify-content:center; color:#8a8a8a; }
+  .search input{ border:0; outline:0; background:transparent; font:500 15px/1.2 inherit; color:var(--text); }
+  .search input::placeholder{ color:#b3b3b3; }
+  .search .cam{
+    width:28px; height:28px; border:0; background:var(--pill); border-radius:0;
+    display:inline-flex; align-items:center; justify-content:center; color:#5a5a5a; box-shadow:0 0 0 1px var(--stroke) inset;
+  }
+
+  .actions{ display:inline-flex; align-items:center; gap:.35rem; }
+  .action{ width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; color:#fff; background:transparent; border-radius:12px; }
+
+  /* ===== CARROSSEL FULL-BLEED ===== */
+  .hero-carousel{ padding:0; }
+  .slider-wrap{
+    position:relative;
+    width:100vw;
+    margin-left:calc(50% - 50vw);
+    margin-right:calc(50% - 50vw);
+    background:#fff; overflow:hidden;
+  }
+  .slider{
+    display:grid; grid-auto-flow:column; grid-auto-columns:100vw;
+    overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;
+  }
+  .slider::-webkit-scrollbar{ display:none; }
+  .slide{ scroll-snap-align:start; margin:0; }
+  .slide img{ width:100%; height:auto; display:block; }
+
+  .counter{
+    position:absolute; right:12px; bottom:12px; z-index:2; pointer-events:none;
+    background:rgba(255,255,255,.95); padding:6px 10px; border-radius:18px;
+    font:600 13px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    box-shadow:0 1px 2px rgba(0,0,0,.15);
+  }
+
+  .thumbs{
+    display:flex; gap:10px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    padding:12px 12px 14px; background:#fff;
+  }
+  .thumbs::-webkit-scrollbar{ display:none; }
+  .thumb{
+    flex:0 0 auto; width:72px; height:72px; padding:0; border:0; background:transparent;
+    border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.08) inset; cursor:pointer;
+  }
+  .thumb img{ width:100%; height:100%; object-fit:cover; }
+  .thumb.is-active{ box-shadow:0 0 0 2px var(--brand-bg) inset; }
+
+  /* ===== BLOCO DE IMAGENS LONGAS (opcional) ===== */
+  .mobile-stack{ display:flex; flex-direction:column; gap:12px; padding:0; margin:0; }
+  .fullbleed{ width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); background:#fff; }
+  .mobile-stack figure{ margin:0; }
+  .mobile-stack img{ border-radius:0; background:#f3f3f3; }
+
+  /* ===== BOTÕES SUSPENSOS (fixos) ===== */
+  .cta-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:120;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.04) 40%, rgba(0,0,0,.06) 100%);
+    backdrop-filter:saturate(140%) blur(2px);
+  }
+  .cta{
+    display:grid; grid-template-columns: 1.6fr 1fr; /* esquerda maior, direita laranja */
+    border-radius:12px; overflow:hidden;
+    box-shadow:0 8px 22px rgba(0,0,0,.18);
+  }
+  .cta-left{
+    background:var(--accent);
+    display:flex; align-items:center; justify-content:space-evenly; gap:8px; color:#fff;
+  }
+  .cta-left a{
+    flex:1 1 0; display:flex; align-items:center; justify-content:center; gap:8px;
+    color:#fff; text-decoration:none; padding:14px 8px; font-weight:600;
+  }
+  .cta-left .split{
+    width:1px; height:28px; background:rgba(255,255,255,.4);
+  }
+  .cta-buy{
+    background:var(--brand-bg); color:#fff; text-decoration:none;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:17px;
+  }
+
+  .cta-icon{ display:inline-flex; align-items:center; justify-content:center; }
+  .cta-icon svg{ display:block; }
+
+  /* ===== OVERLAY LOADING CHECKOUT ===== */
+  #checkout-loading{
+    position:fixed; inset:0; z-index:999; background:#fff;
+    display:none; align-items:center; justify-content:center; flex-direction:column;
+  }
+  .spinner{
+    width:28px; height:28px; border:3px solid #ddd; border-top-color:#bbb; border-radius:50%;
+    animation:spin .9s linear infinite; margin-top:18px;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  @media (min-width:480px){
+    .search{ width:min(50vw, 520px); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="m-header" role="banner">
+    <a class="logo" href="/" aria-label="Página inicial">
+      <img src="/shopeelogo.png" alt="Shopee">
+    </a>
+
+    <form class="search" role="search" aria-label="Buscar na loja" onsubmit="return false">
+      <span class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 2a8 8 0 105.29 14.29l4.21 4.21a1 1 0 001.41-1.41l-4.21-4.21A8 8 0 0010 2zm0 2a6 6 0 110 12A6 6 0 0110 4z"/></svg>
+      </span>
+      <input type="search" placeholder="Buscar na Shopee" aria-label="Buscar" />
+      <button class="cam" type="button" aria-label="Buscar por imagem">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+    </form>
+
+    <nav class="actions" aria-label="Ações">
+      <a href="#" class="action" aria-label="Carrinho">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="9" cy="20" r="1.7"/><circle cx="17" cy="20" r="1.7"/>
+          <path d="M3 4h2l2.2 10.4A2 2 0 009.1 16h7.7a2 2 0 001.9-1.5L21 8H6"/>
+        </svg>
+      </a>
+    </nav>
+  </header>
+
+  <!-- ===== CARROSSEL ===== -->
+  <section class="hero-carousel" aria-label="Galeria principal">
+    <div class="slider-wrap">
+      <div class="slider" id="slider">
+        <figure class="slide"><img src="T1.jpg" alt="Imagem 1" loading="lazy" decoding="async"></figure>
+        <figure class="slide"><img src="T2.jpg" alt="Imagem 2" loading="lazy" decoding="async"></figure>
+        <figure class="slide"><img src="T3.jpg" alt="Imagem 3" loading="lazy" decoding="async"></figure>
+        <figure class="slide"><img src="T4.jpg" alt="Imagem 4" loading="lazy" decoding="async"></figure>
+        <figure class="slide"><img src="T5.jpg" alt="Imagem 5" loading="lazy" decoding="async"></figure>
+        <figure class="slide"><img src="T6.jpg" alt="Imagem 6" loading="lazy" decoding="async"></figure>
+        <figure class="slide"><img src="T7.jpg" alt="Imagem 7" loading="lazy" decoding="async"></figure>
+        <figure class="slide"><img src="T8.jpg" alt="Imagem 8" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="counter" id="counter">1/8</div>
+    </div>
+
+    <!-- Miniaturas -->
+    <div class="thumbs" id="thumbs">
+      <button class="thumb is-active" data-i="0"><img src="T1.jpg" alt="1"></button>
+      <button class="thumb" data-i="1"><img src="T2.jpg" alt="2"></button>
+      <button class="thumb" data-i="2"><img src="T3.jpg" alt="3"></button>
+      <button class="thumb" data-i="3"><img src="T4.jpg" alt="4"></button>
+      <button class="thumb" data-i="4"><img src="T5.jpg" alt="5"></button>
+      <button class="thumb" data-i="5"><img src="T6.jpg" alt="6"></button>
+      <button class="thumb" data-i="6"><img src="T7.jpg" alt="7"></button>
+      <button class="thumb" data-i="7"><img src="T8.jpg" alt="8"></button>
+    </div>
+  </section>
+
+  <!-- ===== (opcional) imagens longas abaixo ===== -->
+  <main>
+    <section class="mobile-stack" aria-label="Galeria do produto">
+      <figure class="fullbleed"><img src="PRIMEIRAIMAGEM1.png" alt="Foto do ambiente"></figure>
+      <figure class="fullbleed"><img src="IMAGEM2.png" alt="Avaliação com fotos"></figure>
+      <figure class="fullbleed"><img src="IMAGEM3.png" alt="Mais avaliações"></figure>
+      <figure class="fullbleed"><img src="IMAGEM4.png" alt="Descrição do produto"></figure>
+      <figure class="fullbleed"><img src="IMAGEM5.png" alt="Descrição"></figure>
+      <figure class="fullbleed"><img src="IMAGEM6.png" alt="Descrição"></figure>
+      <figure class="fullbleed"><img src="IMAGEM7.png" alt="Descrição"></figure>
+      <figure class="fullbleed"><img src="IMAGEM8.png" alt="Descrição"></figure>
+      <figure class="fullbleed"><img src="IMAGEMRODAPE.png" alt="Rodapé"></figure>
+    </section>
+  </main>
+
+ <!-- ===== BARRA DE AÇÕES SUSPENSA ===== -->
+<div class="cta-bar" role="navigation" aria-label="Ações do produto">
+  <div class="cta">
+    <div class="cta-left">
+      <a id="btn-cart" href="#" aria-label="Adicionar ao carrinho">
+        <span class="cta-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+            <circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/>
+            <path d="M3 4h2l2.2 10.4A2 2 0 0 0 9.1 16h7.7a2 2 0 0 0 1.9-1.5L21 8H6"/>
+            <path d="M14 10h4M16 8v4"/>
+          </svg>
+        </span>
+        Adicionar ao Carrinho
+      </a>
+    </div>
+    <a id="btn-buy" class="cta-buy" href="#" aria-label="Compre agora">Compre Agora</a>
+  </div>
+</div>
+
+<!-- ===== OVERLAY DE LOADING ===== -->
+<div id="cta-loading" aria-live="polite" aria-label="Carregando…" hidden>
+  <!-- troque a logo via JS (CTA_CONFIG.logo) ou direto no src -->
+  <img id="/logoloading3.png" src="/logoloading3.png" alt="Logo" />
+  <div class="cta-spinner" aria-hidden="true"></div>
+</div>
+
+<!-- ===== CSS: 50/50 + Loading ===== -->
+<style>
+  .cta{
+    position:relative;
+    display:flex !important;
+    gap:0;
+    border-radius:20px;
+    overflow:hidden;
+  }
+  .cta-left, .cta-buy{ flex:1 0 0; display:flex; }
+  .cta-left > a, .cta-buy{
+    width:100%; display:flex; align-items:center; justify-content:center;
+  }
+  /* divisória opcional no meio */
+  .cta::after{
+    content:""; position:absolute; inset:0 auto 0 50%;
+    width:1px; background:rgba(255,255,255,.35); transform:translateX(-.5px);
+    pointer-events:none;
+  }
+
+  /* Overlay de loading */
+  #cta-loading[hidden]{ display:none; }
+  #cta-loading{
+    position:fixed; inset:0; z-index:9999;
+    background:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  #cta-loading-logo{ width:112px; height:auto; object-fit:contain; margin-bottom:18px; }
+  .cta-spinner{
+    width:28px; height:28px; border:3px solid #ddd; border-top-color:#aaa;
+    border-radius:50%; animation:ctaSpin .9s linear infinite;
+  }
+  @keyframes ctaSpin{ to{ transform:rotate(360deg); } }
+</style>
+
+<!-- ===== JS: links, logo e tempo de loading ===== -->
+<script>
+  (function(){
+    // === Configurável ===
+    const CTA_CONFIG = {
+      delayMs: 1000,                         // tempo do loading (1s)
+      logo: 'logo.png',                      // caminho da sua LOGO no loading
+      links: {
+        cart: 'https://pagamento.shopee-brasil.site/checkout?product=6ff4fef0-9050-11f0-b47c-46da4690ad53',// destino ao clicar em "Adicionar ao Carrinho"
+        buy:  'https://pagamento.shopee-brasil.site/checkout?product=6ff4fef0-9050-11f0-b47c-46da4690ad53' // destino ao clicar em "Compre Agora"
+      }
+    };
+
+    const cartBtn = document.getElementById('btn-cart');
+    const buyBtn  = document.getElementById('btn-buy');
+    const overlay = document.getElementById('cta-loading');
+    const logoEl  = document.getElementById('cta-loading-logo');
+
+    if (logoEl && CTA_CONFIG.logo) logoEl.src = CTA_CONFIG.logo;
+
+    function loadAndGo(url){
+      overlay.hidden = false;                   // mostra overlay
+      setTimeout(()=>{ window.location.href = url; }, CTA_CONFIG.delayMs);
+    }
+
+    if (cartBtn){
+      cartBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        loadAndGo(CTA_CONFIG.links.cart);
+      });
+    }
+
+    if (buyBtn){
+      buyBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        loadAndGo(CTA_CONFIG.links.buy);
+      });
+    }
+  })();
+</script>
+
+
+
+
+  <!-- ===== OVERLAY LOADING (2s) ===== -->
+  <div id="checkout-loading" aria-live="polite" aria-label="Carregando checkout">
+    <!-- ícone sacola Shopee simplificado -->
+    <svg width="92" height="92" viewBox="0 0 24 24" fill="#e65437" aria-hidden="true">
+      <path d="M7 7V6a5 5 0 0 1 10 0v1h2a1 1 0 0 1 1 1l-1.5 11A2 2 0 0 1 16.5 21h-9A2 2 0 0 1 5 19L3.5 8A1 1 0 0 1 4.5 7H7zm2 0h6V6a3 3 0 0 0-6 0v1z"/>
+      <text x="12" y="15.8" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">S</text>
+    </svg>
+    <div class="spinner" aria-hidden="true"></div>
+  </div>
+
+<script>
+  /* ===== Carrossel: miniaturas controlam o slider e contador ===== */
+  (function(){
+    const slider = document.getElementById('slider');
+    const thumbs = Array.from(document.querySelectorAll('#thumbs .thumb'));
+    const counter = document.getElementById('counter');
+    const total = thumbs.length;
+
+    function setActive(i){
+      thumbs.forEach((t,idx)=>t.classList.toggle('is-active', idx===i));
+      counter.textContent = (i+1) + '/' + total;
+    }
+
+    thumbs.forEach((btn,i)=>{
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const slide = slider.children[i];
+        slider.scrollTo({ left: slide.offsetLeft, behavior:'smooth' });
+        setActive(i);
+      });
+    });
+
+    let ticking = false;
+    slider.addEventListener('scroll', ()=>{
+      if (!ticking){
+        window.requestAnimationFrame(()=>{
+          const i = Math.round(slider.scrollLeft / slider.clientWidth);
+          setActive(Math.min(Math.max(i,0), total-1));
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    setActive(0);
+  })();
+
+  /* ===== Links dos botões (troque aqui) ===== */
+  const LINKS = {
+    chat: 'https://wa.me/5599999999999',  // Conversar agora
+    cart: 'https://sualoja.com/carrinho', // Adicionar ao carrinho
+    buy:  'https://sualoja.com/checkout'  // Compre agora (mostra loading 2s)
+  };
+
+  /* ===== Ações dos botões ===== */
+  const loader = document.getElementById('checkout-loading');
+
+  document.getElementById('btn-chat').addEventListener('click', (e)=>{
+    e.preventDefault();
+    window.location.href = LINKS.chat;
+  });
+
+  document.getElementById('btn-cart').addEventListener('click', (e)=>{
+    e.preventDefault();
+    window.location.href = LINKS.cart;
+  });
+
+  document.getElementById('btn-buy').addEventListener('click', (e)=>{
+    e.preventDefault();
+    loader.style.display = 'flex';           // mostra overlay
+    setTimeout(()=>{ window.location.href = LINKS.buy; }, 2000); // 2s
+  });
+</script>
+</body>
+</html>
